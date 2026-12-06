@@ -1,0 +1,6 @@
+{
+  "name": "trust-but-verify",
+  "description": "Two-agent PR confidence review orchestrator (trust-but-verify) and Go test-contract auditor (go-test-audit). Layers on top of addyosmani/agent-skills.",
+  "version": "0.1.0",
+  "license": "MIT"
+}

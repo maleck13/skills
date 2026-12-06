@@ -1,0 +1,99 @@
+# trust-but-verify
+
+Agent skills for building **high PR shipping confidence without reading every line of implementation**.
+
+Instead of relying on line coverage or a single overburdened review pass, `trust-but-verify` fans out **two fresh, independent subagents in parallel**:
+
+1. **Test & Contract Auditor (`go-test-audit`)** — Reads the PR spec/docs and tests *before* implementation bodies to eliminate confirmation bias, maps invariants into a Contract Coverage Matrix, runs race/mutation checks (`go test -race`, `gremlins` / `gooze`), and tries to inject realistic sabotages that survive the test suite.
+2. **5-Axis Implementation Reviewer (`agent-skills` `code-reviewer`)** — Dedicates its full context to Correctness, Readability, Architecture, Security, and Performance to catch ordering hazards, concurrency/TOCTOU bugs, API limits, and doc drift.
+
+The coordinator then merges both reports into a single **Merge Confidence Brief** with deduplicated blockers, a combined verdict (`Trust & Merge`, `Fix Gaps Before Merge`, or `Full Manual Review Required`), and a short **"Where You Need to Look"** `file:line` list.
+
+---
+
+## Dependencies
+
+### Required: [`addyosmani/agent-skills`](https://github.com/addyosmani/agent-skills)
+
+`trust-but-verify` layers on top of **`agent-skills`** and delegates its 5-axis implementation review pass to:
+
+- `skills/code-review-and-quality/SKILL.md`
+- `agents/code-reviewer.md`
+
+Install `agent-skills` first:
+
+**Claude Code:**
+```text
+/plugin marketplace add addyosmani/agent-skills
+/plugin install agent-skills@addy-agent-skills
+```
+
+Or clone directly from [github.com/addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) for other harnesses.
+
+> **Fallback behavior:** If `trust-but-verify` is run in an environment where `agent-skills` is not installed, Subagent B falls back to a built-in 5-axis Staff Engineer review (Correctness, Readability, Architecture, Security, Performance), but installing `addyosmani/agent-skills` is recommended for the full review rubric and severity conventions.
+
+### Optional Go Verification Tools
+
+For `go-test-audit` to run automated mutation testing alongside `go test -race`:
+
+- **Go 1.25+** (for `testing/synctest` support)
+- [`gremlins`](https://github.com/go-gremlins/gremlins) or [`gooze`](https://github.com/gooze-dev/gooze) for diff-scoped mutation testing
+
+---
+
+## Included Skills
+
+| Skill | Path | Role |
+| --- | --- | --- |
+| **`trust-but-verify`** | [`skills/trust-but-verify/SKILL.md`](skills/trust-but-verify/SKILL.md) | Two-agent PR review orchestrator. Fans out a language-specific test auditor + `agent-skills` `code-reviewer` in parallel and synthesizes a unified Merge Confidence Brief. |
+| **`go-test-audit`** | [`skills/go-test-audit/SKILL.md`](skills/go-test-audit/SKILL.md) | Standalone Go test-quality specialist. Audits contract coverage, black-box `package foo_test` discipline, `errors.Is`/`errors.As`, `testing/synctest` (including the blocking-receive trap), `-race`, integration/E2E coverage, and sabotage resistance. |
+
+*(Additional language specialists such as `rust-test-audit` can be added under `skills/` and wired into `trust-but-verify`.)*
+
+---
+
+## Installation
+
+### Per-repository (`.agents/skills/` — Antigravity, Codex, T3 Code, Claude Code)
+
+Copy both skill directories into your repository's `.agents/skills/` folder:
+
+```bash
+mkdir -p .agents/skills
+cp -r skills/trust-but-verify skills/go-test-audit .agents/skills/
+```
+
+### Global install
+
+- **Claude Code:**
+  ```bash
+  mkdir -p ~/.claude/skills
+  cp -r skills/trust-but-verify skills/go-test-audit ~/.claude/skills/
+  ```
+- **Antigravity / Gemini:**
+  ```bash
+  mkdir -p ~/.gemini/config/skills
+  cp -r skills/trust-but-verify skills/go-test-audit ~/.gemini/config/skills/
+  ```
+- **Codex:**
+  ```bash
+  mkdir -p ~/.codex/skills
+  cp -r skills/trust-but-verify skills/go-test-audit ~/.codex/skills/
+  ```
+
+---
+
+## Usage
+
+- **Full two-agent PR review:**
+  > *"Run `trust-but-verify` on PR #140 (or my current branch against `main`)."*
+- **Standalone Go test audit:**
+  > *"Run `go-test-audit` on `pkg/controller/praxis`."*
+
+### Combined Verdict Gate
+
+| Combined Verdict | Condition |
+| --- | --- |
+| **`Trust & Merge`** | `code-reviewer` = `APPROVE` (zero Critical/Important issues) **AND** `go-test-audit` = `Trust Tests and Merge` **AND** CI / `go test -race` pass. |
+| **`Fix Gaps Before Merge`** | Core design is sound, but specific blockers, failing CI checks, or surviving sabotages must be closed first. |
+| **`Full Manual Review Required`** | Tests are tautological/weak or fail `-race`, **OR** `code-reviewer` flags systemic Critical security/architectural issues. |
