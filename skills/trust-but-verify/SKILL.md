@@ -48,18 +48,32 @@ Spawn **two independent subagents simultaneously** with clean contexts (never re
 
 Do **not** let Subagent A and Subagent B see each other's outputs before completing.
 
+Include this finding requirement in **both subagent briefs**, alongside the invoked skills' output requirements:
+
+> For each issue, explain **user impact**, **technical detail**, and **how to fix it**. Start with who is affected, the triggering conditions, and the observable consequence in plain language. Then cite the exact `file:line` and explain the cause and supporting evidence. Recommend a concrete correction and the test or check that would verify it. For a test gap or surviving sabotage, describe the regression that could escape detection; do not present it as a confirmed production defect. State when impact is inferred or unknown, and do not invent user harm for maintenance-only issues.
+
+Apply this priority rubric in **both subagent briefs and the coordinator's synthesis**:
+
+- Base priority on the consequence for users: affected workflow, seriousness of harm, likelihood under realistic conditions, number of users affected, and ability to recover or work around it. Explain the priority in one plain-language sentence using the available evidence; leave unknown factors explicit.
+- **Critical:** Credible risk of severe harm such as data loss, unauthorised access, or loss of an essential service with no practical recovery or workaround. Rare triggers do not automatically lower severe, irreversible risks.
+- **Important:** A supported workflow fails, produces incorrect results, or suffers material degradation under realistic conditions, with meaningful user impact.
+- **Suggestion:** Limited inconvenience, maintenance improvements, or defence against speculative regressions without evidence of material user impact. Identify maintenance-only benefits directly.
+- A technical category (race, security, architecture, missing test) does not establish priority by itself. For test gaps, assess the user consequence of the regression that could escape and the evidence that this is a realistic risk, rather than the amount of missing coverage.
+- Keep confidence separate from priority. Agreement by both agents strengthens confidence in a finding; it does not increase its user impact. A well-supported issue found by only one agent can still be the highest-priority blocker.
+
 ### 3. Synthesize the Merge Confidence Brief
 
 Once both subagents complete, merge their reports into one concise, decision-ready brief:
+
+Preserve **user impact → technical detail → fix and verification** for every reported issue, including deduplicated blockers and test gaps. Keep each finding compact, but do not reduce it to a technical label or file reference. If a subagent omits required detail, obtain clarification or fill it from verified evidence; explicitly mark anything still unknown.
 
 1. **Combined Merge Verdict** — Apply this strict gating rule:
    - **`Trust & Merge`** — Code Reviewer = `APPROVE` (zero Critical/Important issues) **AND** Test Auditor = `Trust Tests and Merge` **AND** required CI checks pass (append `(provisional — pending local go test -race)` if tests could not be executed locally).
    - **`Fix Gaps Before Merge`** — Core design is sound, but specific Critical/Important issues, failing CI checks, or surviving sabotages must be addressed first.
    - **`Full Manual Review Required`** — Test Auditor = `Manual Code Review Required` (weak/tautological tests or `-race` failure) **OR** Code Reviewer flags systemic Critical security/architectural defects.
-2. **High-Confidence Blockers (Agreed by Both Agents)** — Deduplicated items flagged independently by *both* subagents (highest signal; fix first).
-3. **Implementation & Architecture Findings (Code Reviewer)** — Unique Critical/Important findings not covered by the test audit (ordering/concurrency races, API limits, security, doc drift).
-4. **Test-Trust & Sabotage Gaps (Test Auditor)** — Compact Contract Coverage summary + unique surviving sabotages and missing test contracts that prevent trusting the suite.
-5. **Where You Need to Look** — Exact `file:line` shortlist of the areas the human reviewer should inspect directly (explicitly noting which parts of the PR are already backed by strong tests + clean implementation review and can be skimmed).
+2. **Findings Ranked by User Impact** — One deduplicated list across implementation defects and test gaps, highest priority first. For each finding, include its priority and impact-based rationale, technical detail, fix and verification, and whether it came from one or both agents. Clearly identify merge blockers; put Suggestions after Critical/Important issues.
+3. **Test-Trust & Sabotage Summary** — Compact Contract Coverage summary and verification results, referencing ranked findings for surviving sabotages and missing contracts rather than repeating them.
+4. **Where You Need to Look** — Exact `file:line` shortlist ordered by user impact, stating which user workflow each area puts at risk (explicitly noting which parts of the PR are already backed by strong tests + clean implementation review and can be skimmed).
 
 ## Gotchas
 
