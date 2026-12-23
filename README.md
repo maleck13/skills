@@ -47,6 +47,7 @@ For `go-test-audit` to run automated mutation testing alongside `go test -race`:
 | --- | --- | --- |
 | **`trust-but-verify`** | [`skills/trust-but-verify/SKILL.md`](skills/trust-but-verify/SKILL.md) | Two-agent PR review orchestrator. Fans out a language-specific test auditor + `agent-skills` `code-reviewer` in parallel and synthesizes a unified Merge Confidence Brief. |
 | **`go-test-audit`** | [`skills/go-test-audit/SKILL.md`](skills/go-test-audit/SKILL.md) | Standalone Go test-quality specialist. Audits contract coverage, black-box `package foo_test` discipline, `errors.Is`/`errors.As`, `testing/synctest` (including the blocking-receive trap), `-race`, integration/E2E coverage, and sabotage resistance. |
+| **`golang-expert`** | [`skills/golang-expert/SKILL.md`](skills/golang-expert/SKILL.md) | Idiomatic Go engineering guidelines (current through Go 1.27). Covers version gating, necessity ladder, package & interface design, error handling, concurrency, HTTP/DB/context lifecycle, and testing. |
 
 *(Additional language specialists such as `rust-test-audit` can be added under `skills/` and wired into `trust-but-verify`.)*
 
@@ -60,7 +61,7 @@ Copy both skill directories into your repository's `.agents/skills/` folder:
 
 ```bash
 mkdir -p .agents/skills
-cp -r skills/trust-but-verify skills/go-test-audit .agents/skills/
+cp -r skills/trust-but-verify skills/go-test-audit skills/golang-expert .agents/skills/
 ```
 
 ### Global install
@@ -68,17 +69,17 @@ cp -r skills/trust-but-verify skills/go-test-audit .agents/skills/
 - **Claude Code:**
   ```bash
   mkdir -p ~/.claude/skills
-  cp -r skills/trust-but-verify skills/go-test-audit ~/.claude/skills/
+  cp -r skills/trust-but-verify skills/go-test-audit skills/golang-expert ~/.claude/skills/
   ```
 - **Antigravity / Gemini:**
   ```bash
   mkdir -p ~/.gemini/config/skills
-  cp -r skills/trust-but-verify skills/go-test-audit ~/.gemini/config/skills/
+  cp -r skills/trust-but-verify skills/go-test-audit skills/golang-expert ~/.gemini/config/skills/
   ```
 - **Codex:**
   ```bash
   mkdir -p ~/.codex/skills
-  cp -r skills/trust-but-verify skills/go-test-audit ~/.codex/skills/
+  cp -r skills/trust-but-verify skills/go-test-audit skills/golang-expert ~/.codex/skills/
   ```
 
 ---
