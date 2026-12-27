@@ -13,6 +13,13 @@
 - **Layer details below.** Keep the plain-language summary brief, then place deeper technical or agent-specific details (code links, doc references, line numbers, edge cases) after it.
 - **Exception for agent-focused tasks.** When writing instructions, prompts, or specs intended for agents, lead directly with the precise details that matter.
 
+## Formatting & Readability
+- Write in plain, uniform prose. Do not bold words or phrases inside sentences or bullet points.
+- Avoid inline code backticks for ordinary numbers, units, timings, and concepts (write "2000 m" or "300 s", not backticked). Reserve backticks strictly for exact code blocks or literal commands the user needs to run.
+- Use short paragraphs, simple headings, and plain hyphen lists to create structure instead of visual emphasis.
+- Avoid tables unless comparing many multi-column values; prefer short plain-text lists.
+
+
 ## Code Exploration
 - **Always use `codebase-memory-mcp` for code exploration** before falling back to grep, glob, or broad file reads.
 

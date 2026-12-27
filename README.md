@@ -1,8 +1,9 @@
 # trust-but-verify
 
-Agent skills for building **high PR shipping confidence without reading every line of implementation**.
+A personal collection of agent skills for **scoped subagent orchestration**, **idiomatic Go development**, and **high PR shipping confidence without reading every line of implementation**.
 
-Instead of relying on line coverage or a single overburdened review pass, `trust-but-verify` fans out **two fresh, independent subagents in parallel**:
+- **Authoring & delegation (`subagent-delegation`)** — Guides an orchestrating agent through asking which environment-appropriate subagent to use, locking shared contracts before fan-out, writing zero-history briefs with skill handoffs and test falsification, and gating diffs before acceptance.
+- **PR & milestone verification (`trust-but-verify` + `go-test-audit`)** — Fans out **two fresh, independent subagents in parallel**:
 
 1. **Test & Contract Auditor (`go-test-audit`)** — Reads the PR spec/docs and tests *before* implementation bodies to eliminate confirmation bias, maps invariants into a Contract Coverage Matrix, runs race/mutation checks (`go test -race`, `gremlins` / `gooze`), and tries to inject realistic sabotages that survive the test suite.
 2. **5-Axis Implementation Reviewer (`agent-skills` `code-reviewer`)** — Dedicates its full context to Correctness, Readability, Architecture, Security, and Performance to catch ordering hazards, concurrency/TOCTOU bugs, API limits, and doc drift.
@@ -18,6 +19,7 @@ The coordinator then merges both reports into a single **Merge Confidence Brief*
 `trust-but-verify` layers on top of **`agent-skills`** and delegates its 5-axis implementation review pass to:
 
 - `skills/code-review-and-quality/SKILL.md`
+- `skills/code-simplification/SKILL.md` (used by `subagent-delegation` during parent diff gating)
 - `agents/code-reviewer.md`
 
 Install `agent-skills` first:
@@ -45,6 +47,7 @@ For `go-test-audit` to run automated mutation testing alongside `go test -race`:
 
 | Skill | Path | Role |
 | --- | --- | --- |
+| **`subagent-delegation`** | [`skills/subagent-delegation/SKILL.md`](skills/subagent-delegation/SKILL.md) | Model-agnostic orchestration workflow for asking which subagent to target, locking shared contracts, handing off scoped context and skills, enforcing test falsification, and gating subagent diffs. |
 | **`trust-but-verify`** | [`skills/trust-but-verify/SKILL.md`](skills/trust-but-verify/SKILL.md) | Two-agent PR review orchestrator. Fans out a language-specific test auditor + `agent-skills` `code-reviewer` in parallel and synthesizes a unified Merge Confidence Brief. |
 | **`go-test-audit`** | [`skills/go-test-audit/SKILL.md`](skills/go-test-audit/SKILL.md) | Standalone Go test-quality specialist. Audits contract coverage, black-box `package foo_test` discipline, `errors.Is`/`errors.As`, `testing/synctest` (including the blocking-receive trap), `-race`, integration/E2E coverage, and sabotage resistance. |
 | **`golang-expert`** | [`skills/golang-expert/SKILL.md`](skills/golang-expert/SKILL.md) | Idiomatic Go engineering guidelines (current through Go 1.27). Covers version gating, necessity ladder, package & interface design, error handling, concurrency, HTTP/DB/context lifecycle, and testing. |
@@ -57,11 +60,11 @@ For `go-test-audit` to run automated mutation testing alongside `go test -race`:
 
 ### Per-repository (`.agents/skills/` — Antigravity, Codex, T3 Code, Claude Code)
 
-Copy both skill directories into your repository's `.agents/skills/` folder:
+Copy the skill directories into your repository's `.agents/skills/` folder:
 
 ```bash
 mkdir -p .agents/skills
-cp -r skills/trust-but-verify skills/go-test-audit skills/golang-expert .agents/skills/
+cp -r skills/subagent-delegation skills/trust-but-verify skills/go-test-audit skills/golang-expert .agents/skills/
 ```
 
 ### Global install
@@ -69,23 +72,25 @@ cp -r skills/trust-but-verify skills/go-test-audit skills/golang-expert .agents/
 - **Claude Code:**
   ```bash
   mkdir -p ~/.claude/skills
-  cp -r skills/trust-but-verify skills/go-test-audit skills/golang-expert ~/.claude/skills/
+  cp -r skills/subagent-delegation skills/trust-but-verify skills/go-test-audit skills/golang-expert ~/.claude/skills/
   ```
 - **Antigravity / Gemini:**
   ```bash
   mkdir -p ~/.gemini/config/skills
-  cp -r skills/trust-but-verify skills/go-test-audit skills/golang-expert ~/.gemini/config/skills/
+  cp -r skills/subagent-delegation skills/trust-but-verify skills/go-test-audit skills/golang-expert ~/.gemini/config/skills/
   ```
 - **Codex:**
   ```bash
   mkdir -p ~/.codex/skills
-  cp -r skills/trust-but-verify skills/go-test-audit skills/golang-expert ~/.codex/skills/
+  cp -r skills/subagent-delegation skills/trust-but-verify skills/go-test-audit skills/golang-expert ~/.codex/skills/
   ```
 
 ---
 
 ## Usage
 
+- **Delegated implementation:**
+  > *"Use `subagent-delegation` to implement the backend and mobile changes."*
 - **Full two-agent PR review:**
   > *"Run `trust-but-verify` on PR #140 (or my current branch against `main`)."*
 - **Standalone Go test audit:**

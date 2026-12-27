@@ -1,6 +1,6 @@
 {
   "name": "trust-but-verify",
-  "description": "Two-agent PR confidence review orchestrator (trust-but-verify), Go test-contract auditor (go-test-audit), and idiomatic Go guidelines (golang-expert). Layers on top of addyosmani/agent-skills.",
+  "description": "Agent skills for scoped subagent delegation (subagent-delegation), two-agent PR confidence review (trust-but-verify), Go test-contract auditing (go-test-audit), and idiomatic Go guidelines (golang-expert). Layers on top of addyosmani/agent-skills.",
   "version": "0.1.0",
   "license": "MIT"
 }
