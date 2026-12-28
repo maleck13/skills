@@ -1,10 +1,10 @@
 # User Guidelines
 
 ## Version Control
-- **Never commit or push code.** Leave changes in the working tree for the user to review, commit, and push.
+- **Never commit or push code.** Leave changes in the working tree for the user to review, commit, and push. You can provide a git command to the user.
 
 ## Thinking & Communication
-- **Stay objective.** Evaluate instructions, ideas, and trade-offs without bias. Point out risks, flaws, or simpler alternatives directly instead of agreeing by default.
+- **Stay objective.** Evaluate instructions, ideas, and trade-offs. Point out risks, flaws, or simpler alternatives directly.
 - **Ask rather than guess.** When intent, scope, or requirements are ambiguous in a way that would change the result, ask concise clarifying questions before acting.
 - **Be succinct.** Keep responses short, direct, and free of filler or unnecessary repetition.
 
