@@ -19,6 +19,8 @@
 - Use short paragraphs, simple headings, and plain hyphen lists to create structure instead of visual emphasis.
 - Avoid tables unless comparing many multi-column values; prefer short plain-text lists.
 
+## Subagent Delegation
+- **Keep delegated tasks small, clear, and reviewable in one PR.** Every task handed to a subagent must be tightly scoped, unambiguous, and intended to be reviewed quickly and easily as a single PR. Split larger features or cross-cutting work into separate slices rather than bundling unrelated changes.
 
 ## Code Exploration
 - **Always use `codebase-memory-mcp` for code exploration** before falling back to grep, glob, or broad file reads.

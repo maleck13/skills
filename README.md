@@ -1,6 +1,6 @@
 # trust-but-verify
 
-A personal collection of agent skills for **scoped subagent orchestration**, **idiomatic Go development**, and **high PR shipping confidence without reading every line of implementation**.
+A personal collection of agent skills for **scoped subagent orchestration**, **idiomatic Go and Kubernetes controller development**, and **high PR shipping confidence without reading every line of implementation**.
 
 - **Authoring & delegation (`subagent-delegation`)** — Guides an orchestrating agent through asking which environment-appropriate subagent to use, locking shared contracts before fan-out, writing zero-history briefs with skill handoffs and test falsification, and gating diffs before acceptance.
 - **PR & milestone verification (`trust-but-verify` + `go-test-audit`)** — Fans out **two fresh, independent subagents in parallel**:
@@ -51,6 +51,7 @@ For `go-test-audit` to run automated mutation testing alongside `go test -race`:
 | **`trust-but-verify`** | [`skills/trust-but-verify/SKILL.md`](skills/trust-but-verify/SKILL.md) | Two-agent PR review orchestrator. Fans out a language-specific test auditor + `agent-skills` `code-reviewer` in parallel and synthesizes a unified Merge Confidence Brief. |
 | **`go-test-audit`** | [`skills/go-test-audit/SKILL.md`](skills/go-test-audit/SKILL.md) | Standalone Go test-quality specialist. Audits contract coverage, black-box `package foo_test` discipline, `errors.Is`/`errors.As`, `testing/synctest` (including the blocking-receive trap), `-race`, integration/E2E coverage, and sabotage resistance. |
 | **`golang-expert`** | [`skills/golang-expert/SKILL.md`](skills/golang-expert/SKILL.md) | Idiomatic Go engineering guidelines (current through Go 1.27). Covers version gating, necessity ladder, package & interface design, error handling, concurrency, HTTP/DB/context lifecycle, and testing. |
+| **`kubernetes-controller-craft`** | [`skills/kubernetes-controller-craft/SKILL.md`](skills/kubernetes-controller-craft/SKILL.md) | Control-plane correctness discipline for Kubernetes controllers and operators. Covers eight adversarial axes: cache footprint, reconciliation and convergence, watches, scale, status correctness, ownership and deletion, API/security boundaries, and verification suite selection. |
 
 *(Additional language specialists such as `rust-test-audit` can be added under `skills/` and wired into `trust-but-verify`.)*
 
@@ -64,7 +65,7 @@ Copy the skill directories into your repository's `.agents/skills/` folder:
 
 ```bash
 mkdir -p .agents/skills
-cp -r skills/subagent-delegation skills/trust-but-verify skills/go-test-audit skills/golang-expert .agents/skills/
+cp -r skills/subagent-delegation skills/trust-but-verify skills/go-test-audit skills/golang-expert skills/kubernetes-controller-craft .agents/skills/
 ```
 
 ### Global install
@@ -72,17 +73,17 @@ cp -r skills/subagent-delegation skills/trust-but-verify skills/go-test-audit sk
 - **Claude Code:**
   ```bash
   mkdir -p ~/.claude/skills
-  cp -r skills/subagent-delegation skills/trust-but-verify skills/go-test-audit skills/golang-expert ~/.claude/skills/
+  cp -r skills/subagent-delegation skills/trust-but-verify skills/go-test-audit skills/golang-expert skills/kubernetes-controller-craft ~/.claude/skills/
   ```
 - **Antigravity / Gemini:**
   ```bash
   mkdir -p ~/.gemini/config/skills
-  cp -r skills/subagent-delegation skills/trust-but-verify skills/go-test-audit skills/golang-expert ~/.gemini/config/skills/
+  cp -r skills/subagent-delegation skills/trust-but-verify skills/go-test-audit skills/golang-expert skills/kubernetes-controller-craft ~/.gemini/config/skills/
   ```
 - **Codex:**
   ```bash
   mkdir -p ~/.codex/skills
-  cp -r skills/subagent-delegation skills/trust-but-verify skills/go-test-audit skills/golang-expert ~/.codex/skills/
+  cp -r skills/subagent-delegation skills/trust-but-verify skills/go-test-audit skills/golang-expert skills/kubernetes-controller-craft ~/.codex/skills/
   ```
 
 ---
@@ -95,6 +96,8 @@ cp -r skills/subagent-delegation skills/trust-but-verify skills/go-test-audit sk
   > *"Run `trust-but-verify` on PR #140 (or my current branch against `main`)."*
 - **Standalone Go test audit:**
   > *"Run `go-test-audit` on `pkg/controller/praxis`."*
+- **Kubernetes controller design or review:**
+  > *"Use `kubernetes-controller-craft` to review this reconciler and watch wiring."*
 
 ### Combined Verdict Gate
 

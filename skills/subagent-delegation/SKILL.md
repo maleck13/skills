@@ -10,7 +10,7 @@ description: >-
 
 # Subagent Delegation
 
-Delegate scoped implementation cleanly without losing architectural coherence, leaking context across modules, or accepting tautological AI tests. The orchestrator owns cross-module contracts, brief quality, diff review, and user communication; subagents execute isolated slices.
+Delegate small, clear slices that can be reviewed quickly and easily in one PR, without losing architectural coherence, leaking context across modules, or accepting tautological AI tests. The orchestrator owns cross-module contracts, brief quality, diff review, and user communication; subagents execute isolated slices.
 
 ## When to Use
 
@@ -33,7 +33,7 @@ Subagent runners, providers, and isolation capabilities vary across environments
 Before writing any child brief:
 
 - **Lock shared contracts first:** Define or update shared schemas, JSON payloads, native bridge records, public interfaces, or type contracts in the parent (or freeze them explicitly in the brief) before fanning out area-specific children.
-- **One cohesive area and thin bottom-up slices:** Scope each delegated run to one module, stack, or layer rather than handing an entire cross-cutting feature to one child. Especially when targeting local or lightweight runners, split multi-layer work bottom-up into small, single-concern slices (~1–5 files each: pure core + unit tests → bridge/module wiring → OS service/UI) so each run stays focused and verifiable.
+- **Small, clear, single-PR-reviewable slices:** Every task handed to a subagent must be small, unambiguous, and intended to be reviewed quickly and easily in one PR. Scope each delegated run to one cohesive area, module, stack, or layer rather than handing an entire cross-cutting feature to one child. Split multi-layer work bottom-up into thin, single-concern slices (~1–5 files each: pure core + unit tests → bridge/module wiring → OS service/UI) so each diff stays focused, verifiable, and easy to review.
 - **Cap concurrency:** Limit parallel coding subagents (typically 1–2 at a time when sharing local build, test, or database resources) to avoid lock contention and machine thrashing.
 
 ### 3. Write a Self-Contained Brief
@@ -54,7 +54,7 @@ Never accept subagent work based on its summary alone:
 1. **Inspect full diff:** Review `git diff` and `git status` across all changed and untracked files.
 2. **Actively run `code-simplification` and `code-review-and-quality` after every subagent:** Execute `code-simplification` (do not wait until the end of a milestone) alongside `code-review-and-quality` on the diff (or perform an equivalent structured check if those skills are not installed). Audit correctness, security, maintainability, emerging tech debt, dead code, unnecessary nesting, duplicate logic/effects, file bloat, and readability for both humans and future agents.
 3. **Audit test falsification, cross-slice seams & proportionality:** Verify that every new test genuinely fails if the production change is reverted, reject tautological assertions and disproportionate mock-heavy harnesses, and check cross-slice seams and lifecycle hooks (shared locks across entry points, real stores vs. test doubles, permissions/throttling, teardown/cleanup) that isolated slice tests often mock away.
-4. **Fix small issues locally before the next slice:** Refactor minor review or simplification findings directly in the parent session rather than carrying tech debt forward or spawning another delegate; re-delegate only substantial or structural rewrites. Re-run affected checks after the final edit.
+4. **Send fixes back to the subagent unless very small:** Default to sending review, simplification, or test findings back to the subagent rather than fixing them in the parent session or carrying tech debt forward. Fix findings directly in the parent session only when the change is very small (for example, a typo or trivial one-line cleanup). Re-run affected checks after the final edit.
 5. **Milestone verification (optional):** At PR or milestone boundaries across multiple delegated slices, run `trust-but-verify` for an independent two-agent audit.
 
 ## Gotchas
