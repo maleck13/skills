@@ -1,6 +1,8 @@
 # trust-but-verify
 
-A personal collection of agent skills for **scoped subagent orchestration**, **idiomatic Go and Kubernetes controller development**, and **high PR shipping confidence without reading every line of implementation**.
+A personal collection of agent skills for **scoped subagent orchestration**, **fast file-by-file diff walkthroughs**, **idiomatic Go and Kubernetes controller development**, and **high PR shipping confidence without reading every line of implementation**.
+
+- **Quick diff walkthroughs (`diff-summary`)** — Summarizes uncommitted, staged, branch, commit, or PR diffs in execution-path order with graph-grounded blast radius, refactor-vs-behavior separation, falsifiable claims to challenge, and an optional rendered flow map on multi-layer diffs.
 
 - **Authoring & delegation (`subagent-delegation`)** — Guides an orchestrating agent through asking which environment-appropriate subagent to use, locking shared contracts before fan-out, writing zero-history briefs with skill handoffs and test falsification, and gating diffs before acceptance.
 - **PR & milestone verification (`trust-but-verify` + `go-test-audit`)** — Fans out **two fresh, independent subagents in parallel**:
@@ -47,8 +49,9 @@ For `go-test-audit` to run automated mutation testing alongside `go test -race`:
 
 | Skill | Path | Role |
 | --- | --- | --- |
+| **`diff-summary`** | [`skills/diff-summary/SKILL.md`](skills/diff-summary/SKILL.md) | Read-only execution-path diff walkthrough skill. Separates refactor noise from behavioral changes, traces caller blast radius, surfaces falsifiable claims to challenge, and renders an optional visual flow map on multi-layer diffs. |
 | **`subagent-delegation`** | [`skills/subagent-delegation/SKILL.md`](skills/subagent-delegation/SKILL.md) | Model-agnostic orchestration workflow for asking which subagent to target, locking shared contracts, handing off scoped context and skills, enforcing test falsification, and gating subagent diffs. |
-| **`trust-but-verify`** | [`skills/trust-but-verify/SKILL.md`](skills/trust-but-verify/SKILL.md) | Two-agent PR review orchestrator. Fans out a language-specific test auditor + `agent-skills` `code-reviewer` in parallel and synthesizes a unified Merge Confidence Brief. |
+| **`trust-but-verify`** | [`skills/trust-but-verify/SKILL.md`](skills/trust-but-verify/SKILL.md) | Two-agent PR review orchestrator. Fans out a language-specific test auditor + `agent-skills` `code-reviewer` in parallel and synthesizes a unified Merge Confidence Brief with a System Orientation flow map and claims to challenge. |
 | **`go-test-audit`** | [`skills/go-test-audit/SKILL.md`](skills/go-test-audit/SKILL.md) | Standalone Go test-quality specialist. Audits contract coverage, black-box `package foo_test` discipline, `errors.Is`/`errors.As`, `testing/synctest` (including the blocking-receive trap), `-race`, integration/E2E coverage, and sabotage resistance. |
 | **`golang-expert`** | [`skills/golang-expert/SKILL.md`](skills/golang-expert/SKILL.md) | Idiomatic Go engineering guidelines (current through Go 1.27). Covers version gating, necessity ladder, package & interface design, error handling, concurrency, HTTP/DB/context lifecycle, and testing. |
 | **`kubernetes-controller-craft`** | [`skills/kubernetes-controller-craft/SKILL.md`](skills/kubernetes-controller-craft/SKILL.md) | Control-plane correctness discipline for Kubernetes controllers and operators. Covers eight adversarial axes: cache footprint, reconciliation and convergence, watches, scale, status correctness, ownership and deletion, API/security boundaries, and verification suite selection. |
@@ -65,7 +68,7 @@ Copy the skill directories into your repository's `.agents/skills/` folder:
 
 ```bash
 mkdir -p .agents/skills
-cp -r skills/subagent-delegation skills/trust-but-verify skills/go-test-audit skills/golang-expert skills/kubernetes-controller-craft .agents/skills/
+cp -r skills/diff-summary skills/subagent-delegation skills/trust-but-verify skills/go-test-audit skills/golang-expert skills/kubernetes-controller-craft .agents/skills/
 ```
 
 ### Global install
@@ -73,22 +76,25 @@ cp -r skills/subagent-delegation skills/trust-but-verify skills/go-test-audit sk
 - **Claude Code:**
   ```bash
   mkdir -p ~/.claude/skills
-  cp -r skills/subagent-delegation skills/trust-but-verify skills/go-test-audit skills/golang-expert skills/kubernetes-controller-craft ~/.claude/skills/
+  cp -r skills/diff-summary skills/subagent-delegation skills/trust-but-verify skills/go-test-audit skills/golang-expert skills/kubernetes-controller-craft ~/.claude/skills/
   ```
 - **Antigravity / Gemini:**
   ```bash
   mkdir -p ~/.gemini/config/skills
-  cp -r skills/subagent-delegation skills/trust-but-verify skills/go-test-audit skills/golang-expert skills/kubernetes-controller-craft ~/.gemini/config/skills/
+  cp -r skills/diff-summary skills/subagent-delegation skills/trust-but-verify skills/go-test-audit skills/golang-expert skills/kubernetes-controller-craft ~/.gemini/config/skills/
   ```
 - **Codex:**
   ```bash
   mkdir -p ~/.codex/skills
-  cp -r skills/subagent-delegation skills/trust-but-verify skills/go-test-audit skills/golang-expert skills/kubernetes-controller-craft ~/.codex/skills/
+  cp -r skills/diff-summary skills/subagent-delegation skills/trust-but-verify skills/go-test-audit skills/golang-expert skills/kubernetes-controller-craft ~/.codex/skills/
   ```
 
 ---
 
 ## Usage
+
+- **File-by-file diff summary:**
+  > *"Use `diff-summary` on my current changes (or `main..HEAD`)."*
 
 - **Delegated implementation:**
   > *"Use `subagent-delegation` to implement the backend and mobile changes."*

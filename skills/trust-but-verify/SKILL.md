@@ -31,6 +31,7 @@ Before spawning subagents, collect the shared inputs once so both agents review 
 
 - **For a GitHub PR URL/number:** Fetch PR metadata (title, description, base/head refs, file list), CI check statuses (plus failing job logs if any checks are red), and the PR diff (excluding generated lockfiles or `*.pb.go` / `*_gen.go` boilerplate from noise, while keeping filenames visible so the Test Auditor confirms exclusion).
 - **For a local branch/diff:** Capture `git diff <base>...HEAD`, changed file list, and current test/CI status.
+- **Coordinator-only blast-radius & refactor separation (do NOT pass to Subagent A):** Note any large mechanical refactor commits/file splits separately from behavioral changes, and—when a code graph like `codebase-memory-mcp` is available—check coverage and trace inbound callers (`trace_path`) for key modified symbols so the coordinator can build a grounded orientation map during synthesis.
 - Detect the primary language(s) in the diff to select the right Test Auditor skill:
   - **Go (`*.go`):** `go-test-audit`
   - *(Extensible: add `rust-test-audit`, `ts-test-audit`, etc. as they are created.)*
@@ -71,12 +72,17 @@ Preserve **user impact → technical detail → fix and verification** for every
    - **`Trust & Merge`** — Code Reviewer = `APPROVE` (zero Critical/Important issues) **AND** Test Auditor = `Trust Tests and Merge` **AND** required CI checks pass (append `(provisional — pending local go test -race)` if tests could not be executed locally).
    - **`Fix Gaps Before Merge`** — Core design is sound, but specific Critical/Important issues, failing CI checks, or surviving sabotages must be addressed first.
    - **`Full Manual Review Required`** — Test Auditor = `Manual Code Review Required` (weak/tautological tests or `-race` failure) **OR** Code Reviewer flags systemic Critical security/architectural defects.
-2. **Findings Ranked by User Impact** — One deduplicated list across implementation defects and test gaps, highest priority first. For each finding, include its priority and impact-based rationale, technical detail, fix and verification, and whether it came from one or both agents. Clearly identify merge blockers; put Suggestions after Critical/Important issues.
-3. **Test-Trust & Sabotage Summary** — Compact Contract Coverage summary and verification results, referencing ranked findings for surviving sabotages and missing contracts rather than repeating them.
-4. **Where You Need to Look** — Exact `file:line` shortlist ordered by user impact, stating which user workflow each area puts at risk (explicitly noting which parts of the PR are already backed by strong tests + clean implementation review and can be skimmed).
+2. **System Orientation (Mental-Model Sync)** — Keep the reviewer cognizant of how the codebase evolved, even when the PR earns **`Trust & Merge`**:
+   - Separate mechanical refactor noise (pure file splits, renames, generated churn) from behavioral changes and state what takes effect immediately at runtime versus any dormant wiring awaiting a follow-up PR.
+   - Summarize the change in **execution-path order** (entry points / callers -> core orchestration or domain logic -> storage, cache, or external boundaries), citing exact `file:line` links and any cross-layer caller seams uncovered by graph traces or Subagent B.
+   - **Optional visual flow map (multi-layer or mixed-refactor PRs only):** When the PR crosses multiple architectural layers or mixes a large mechanical refactor with behavioral fixes, and the active harness provides `html_preview` + `html_render`, render a compact tabbed HTML execution-path and boundary diagram (following `html_render` theme rules, verified via `html_preview` first, without restating it in prose). Skip the visual on simple single-layer PRs to keep cost and latency low.
+3. **Findings Ranked by User Impact** — One deduplicated list across implementation defects and test gaps, highest priority first. For each finding, include its priority and impact-based rationale, technical detail, fix and verification, and whether it came from one or both agents. Clearly identify merge blockers; put Suggestions after Critical/Important issues.
+4. **Test-Trust & Sabotage Summary** — Compact Contract Coverage summary and verification results, referencing ranked findings for surviving sabotages and missing contracts rather than repeating them.
+5. **Where You Need to Look & Claims to Challenge** — Exact `file:line` shortlist ordered by user impact, stating which user workflow each area puts at risk, plus 2–3 falsifiable behavioral claims or caller-contract assumptions worth sanity-checking even when tests pass (explicitly noting which parts of the PR are already backed by strong tests + clean implementation review and can be skimmed).
 
 ## Gotchas
 
 - **Never collapse both roles into one subagent turn on large PRs:** Single-context two-pass reviews dilute attention and tend to drop subtle ordering or implementation checks on Pass 2. Always fan out two separate fresh subagents.
+- **Never pass the coordinator's orientation map or implementation walkthrough to Subagent A:** Subagent A must stay strictly contract-first (PR specs/docs -> tests -> implementation sabotage). Keep orientation synthesis in the coordinator after both subagents complete.
 - **Never run in the authoring session:** If the agent that wrote the code runs the review, contract-first verification breaks.
 - **Keep calibration honest:** When both subagents pass a clean PR, award **`Trust & Merge`** cleanly — do not invent blockers during synthesis.
