@@ -30,7 +30,7 @@ Determine which diff to inspect using this priority order:
    - Commit or range (e.g., `HEAD~1..HEAD`, `<sha>`, `main..HEAD`)
    - Staged only (`git diff --cached`) or unstaged only (`git diff`)
    - Specific file or directory path
-   - GitHub PR URL or number (`gh pr view` + `gh pr diff`)
+   - GitHub PR URL or number (prefer GitHub MCP or harness PR tools for metadata, diff, and CI check status; fall back to `gh pr view` + `gh pr diff`)
 2. Default when no scope is specified:
    - Check `git status --short`.
    - If there are staged, unstaged, or untracked non-ignored files, summarize all uncommitted changes relative to `HEAD` (including untracked files, clearly marked as new/untracked). Note if changes are split between staged and unstaged only when relevant.
@@ -46,10 +46,10 @@ Gather the overview, patch, and caller context in minimal calls:
 - Run `--name-status -M` and `--stat` first so every changed, added, deleted, renamed, and untracked file is accounted for.
 - Separate mechanical refactors (pure file splits, moves, renames, constant extractions) and low-signal generated files (lockfiles, `*.pb.go`, `*_gen.go`, snapshots, binary assets) from behavioral changes.
 - Inspect the actual hunks (`git diff -M ...`, plus reading untracked files) for all non-generated behavioral files. Never guess behavior from filenames or diff stats alone.
-- Ground execution order and blast radius in a code graph when available (for example, `codebase-memory-mcp`):
-  - Check index coverage on changed files (`check_index_coverage`); read exact source directly whenever a file is stale, partial, or unindexed.
-  - Trace inbound callers (`trace_path` inbound) for key modified interfaces, store methods, or exported functions to identify which entry points reach the change, whether upstream callers are wired yet, and whether any caller contract diverges from the new implementation.
-  - When no code graph is available, read only the targeted caller sites needed to confirm how changed code connects to the rest of the system.
+- Ground execution order and blast radius with compiler or code-graph tooling when available:
+  - In Go repositories, prefer `gopls` MCP when available for exact type-checked references, interface implementations, and distinguishing production callers from test-only callers.
+  - When a code graph like `codebase-memory-mcp` is available, check index coverage on changed files (`check_index_coverage`), read exact source directly whenever a file is stale, partial, or unindexed, and trace inbound callers (`trace_path` inbound) for key modified interfaces, store methods, or exported functions to identify which entry points reach the change, whether upstream callers are wired yet, and whether any caller contract diverges from the new implementation.
+  - When neither `gopls` nor a code graph is available, read only the targeted caller sites needed to confirm how changed code connects to the rest of the system.
 - Keep it fast and cost-effective: run in a single pass without spawning subagents unless the diff spans more than 25 non-generated behavioral files.
 
 ### 3. Optional Visual Flow Map (Multi-Layer or Mixed-Refactor Diffs Only)
@@ -64,6 +64,7 @@ How to render the visual:
 
 - When T3 Code's `html_preview` and `html_render` tools are available:
   - Build a compact, self-contained HTML page with 2 to 3 focused tabs (for example: Execution Paths / Pipeline, Mode Comparison or Refactor vs Behavior, and Seam / Boundary Alerts).
+  - When the diff corresponds to a GitHub PR or pushed remote commit, make file badges, symbols, and finding locations clickable external links (`https://github.com/<owner>/<repo>/blob/<head-sha>/<path>#L<line>` and the PR `/files` URL) with `target="_blank" rel="noopener noreferrer"`. Keep local T3 Code absolute-path file links in the Markdown walkthrough below, since `file://` and local path links inside `html_render` frames do not open T3 Code's files viewer.
   - Follow `html_render` theme rules strictly: use `:root` CSS variables rather than fixed colors, leave `html`, `body`, and the outer container transparent with no outer card/border, avoid `vh` or `height: 100%`, and prevent mid-word wrapping on code identifiers.
   - Always check the page with `html_preview` first, inspect the screenshot for layout or wrapping issues, then call `html_render` with the measured `contentHeight`. Do not announce or restate the rendered visual in your reply text.
 - In text-only harnesses (without `html_render`): include a brief Mermaid `flowchart` block only when it genuinely clarifies multi-layer flow.

@@ -35,10 +35,21 @@ Or clone directly from [github.com/addyosmani/agent-skills](https://github.com/a
 
 > **Fallback behavior:** If `trust-but-verify` is run in an environment where `agent-skills` is not installed, Subagent B falls back to a built-in 5-axis Staff Engineer review (Correctness, Readability, Architecture, Security, Performance), but installing `addyosmani/agent-skills` is recommended for the full review rubric and severity conventions.
 
-### Optional Tools
+### Optional MCP Servers
 
-- **Code graph (`codebase-memory-mcp`)** — Used by `diff-summary` and `trust-but-verify` to trace inbound callers and blast radius before summarizing diffs. Both skills fall back to targeted source reads when no code graph is configured.
-- **GitHub CLI (`gh`)** — Used when targeting a GitHub PR by number or URL (`gh pr view` / `gh pr diff`).
+All MCP servers below are optional; every skill degrades cleanly to targeted source reads and CLI commands when they are not configured.
+
+- **Go LSP (`gopls mcp`)** — Used by `diff-summary` and `trust-but-verify` in Go repos for exact type-checked references, interface implementations, and test-only-caller dead-code checks without stdlib unresolved-call noise.
+  - Install: `go install golang.org/x/tools/gopls@latest`
+  - MCP stdio command: `$(go env GOPATH)/bin/gopls mcp` (e.g., `~/go/bin/gopls` with args `["mcp"]`)
+- **GitHub Remote MCP (`https://api.githubcopilot.com/mcp/`)** — Used by `diff-summary` and `trust-but-verify` to read PR metadata, diffs, review threads, CI check runs, and failing job logs directly. (Use `https://api.githubcopilot.com/mcp/readonly` if you want a strictly read-only toolset.)
+  - Auth header: `Authorization: Bearer <GITHUB_PAT>`
+  - Recommended fine-grained PAT repository permissions: `Contents` (Read), `Pull requests` (Read, or Read and write), `Checks` (Read), `Actions` (Read), `Commit statuses` (Read), and `Issues` (Read).
+- **Code graph (`codebase-memory-mcp`)** — Used by `diff-summary` and `trust-but-verify` across languages to trace inbound callers and blast radius before summarizing diffs.
+
+### Optional CLI Tools
+
+- **GitHub CLI (`gh`)** — Fallback when targeting a GitHub PR by number or URL (`gh pr view` / `gh pr diff`) without a GitHub MCP server.
 - **Go verification tools (for `go-test-audit`):**
   - **Go 1.25+** (for `testing/synctest` support)
   - [`gremlins`](https://github.com/go-gremlins/gremlins) or [`gooze`](https://github.com/gooze-dev/gooze) for diff-scoped mutation testing
